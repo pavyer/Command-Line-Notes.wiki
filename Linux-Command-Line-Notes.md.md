@@ -70,5 +70,139 @@ This repo is for storing my notes about the Linux command line for quick referen
     * `/var` apart from `/tmp` and `/home` other dirs are fairly static. this is where data that is likely to change is stored. databases, spool files, user mail etc are under this tree.
     * `/var/log` log of system activity. `/var/log/message` most useful (why?)
 
+## File and Directory Manipulation
+* `cp` some useful options:
+    * `-a --archive` Cp all files, dirs and preserve original attributes including ownership and permissions. otherwise the attributes are changes to the user performing the cp operation.
+    * `-u --update` copy only those files that don't exist or are newer than the existing corresponding files at the destination.
+    * `-i --interactive`, `-r --recursive`, `-v --verbose`
+* `mv`:
+    * `-i` if not specified overwrite, else ask before overwriting existing file.
+    * `-u` same as for cp
+* `rm`:
+    * **Be careful** check with ls before doing rm.
+    * Make sure no unintended spaces when using wildcards. `rm * .html` will remove all files in the dir and not just the `.html` files you wanted to remove.
+    * `-f --force` ignore non existent file and do not prompt. overrides `-i`.
+* Links of two types: _soft links_ or _sym links_ and _hard links_.
+* Creating soft link: `ln -s item link` _item_ is the file or dir for which the link is being created.
+* Creating hard link: `ln file link`. Default, every file has one hard link that gives it it's name. 
+    * Hard links can be created only for files and not dirs
+    * Cannot reference file outside own filesystem (physical device). Means can't ref file that's on a different disk partition (partition being a separate hard disk).
+    * Hard link indistinguishable from the file itself.
+    * So how do I tell what's the hard link and the actual file itself if I want to remove all hard links except the default? Don't think you really can tell the difference between the actual file and it's additional hard links.
+    * So, in view of the above using hard links is really not recommended and no body uses it as much.
+    * Use `ls -li` where `-i` is the _inode_ option that shows the inode of the files to identify hard links of a file. If the inodes of 2 files are the same then they are hard links to the same file.
+* Think of a File consisting of two parts: 1. Data and 2. File name. Data is stored in a chain of memory blocks on the hard disk and uid is assigned to this chain called the _inode_. A new hard link is a copy of the file name part of the file and this new copy is associated the same inode so that it can point to the same data part of the file. So, using the `-i` tells us which filenames share the same inode and are therefore point to the same data.
+* _Commands_: `cp`, `mv`, `rm`, `ln -s`, `mkdir`
+
+## Types of Commands and Learning about them
+* Commands of four types:
+    1 **An executable program**: Like files in `/usr/bin`. Includes compiled binaries (C, C++, Java), programs in scripting languages - python, ruby, perl etc.
+    2. **A command built into the shell itself** Called _shell buitins_ e.g: `cd` 
+    3. **A shell function** Shell scripts incorporated into the environment.
+    4. **An alias** Alias to other commands
+* `type`: tells what type of cmd from the above list it is.
+* `which`: tells exact location of given executable. doesn't work for builtins or aliases.
+* Documentation commands:
+    *`help`: help for shell builtins. `--help` option for programs.
+    * `man`. Is divided into sections, we usually use it for user commands but, also provides info about APIs for kernel sys calls, device nodes and drivers, file formats, sys admin etc. 
+        * Search for man page sections
+        * `man section search_term` `man 5 passwd` will diplay file format of `/etc/passwd` file.
+    * `apropos` show cmds with search word
+    * `whatis` brief description of command
+    * `info` show info entry of program
+* _Commands_: `type`, `which`, `help`, `man`, `apropos`, `whatis`, `info`, `alias`
+
+## Creating aliases
+* Can put more than one command on the same line by separating with semicolons.
+    * `command1; command2; command3; command4 ...`
+* Structure of alias cmd: `alias name='string'`. No whitespace allowed around "=".
+    * `alias foobar='ls -l /etc/passwd; grep username'`
+    * removing alias: `unalias foobar`
+    * checking `type foobar`
+* List all aliases by typing `alias`
+* To persist your alias, add the alias definition to your .bash_profile.
+
+## I/O Redirection
+* Ability to redirect I/O of commands and files to combine multiple commands and form powerful pipelines.
+* Standard input, output and error
+* Cmds we've come across so far produce output of some kind. 
+    * This output consists of two types
+        * First, the program's results
+        * Second, status and error msgs that tell how the program is doing
+* Since in Linux everything is a file, programs such as `ls` are actually sending their output to a special file called _standard output_ or _stdout_ and their status msgs to another file called `standard error` or `stderr`.
+* Both standard out and standard error are linked to the screen and not saved to disk by default.
+* Many programs take input from another special file or facility called _standard input_ or _stdin_ and this is by default attached to the keyboard.
+* I/O redirection allows changing where output goes and where input comes from.
+* `>` overwrite or create file. redirect o/p or redirecting standard out. Using these redirection operators we can change where stdout writes to, by default it writes to screen but with the redirection operator we're making the stdout write to a file.  
+* `>>` redirect o/p append to file
+* To redirect standard error we must use it's _file descriptor_.
+    * Program can produce o/p on any of several numbered file streams.
+    * We refer to the first three of these file streams as stdin, stdout and stderr
+    * While the shell refers to them internally as file descriptors _0_, _1_ and _2_.
+    * Shell provides notation for redirecting file streams using file descriptors.
+    * E.g for std error: `ls -l /etc/passwd 2> error.txt`
+* Redirecting both stdout and stderr to same file:
+    * Old way works in older bash versions: `ls -l /etc/passwd > output.txt 2>&1` Order of the two redirectons matters 
+    * In above we redirect stdout to file output.txt and then redirect file descriptor 2 to file desrciptor 1
+    * New way `ls -l /etc/passwd &> output.txt`
+* Disposing off unwanted o/p, suppressing error msgs: to `/dev/null`
+    * `ls -l /etc/passwd 2> /dev/null`
+* `cat` concatenate files
+    * To join multiple files together
+    * just `cat` reads from stdin and standin is connected to keyboard so, can use cat to create short text files.
+        * `cat > example.txt`
+        * `hello!`
+    * Check man page
+* _Pipelines_ stdout of one command to stdin of another
+* `tee`: Read from stdin and output to stdout and files. 
+    * tee writes to both stdout and one or more files
+    
+## Using Wildcards or Globbing and Pathname expansion
+* Wildcards special chars to help quickly specify groups of file names.
+* **Wildcards always expand in sorted order**
+* Wildcards:
+    * `*` Match any chars
+    * `?` Match any single char
+    * `[chars]` Match any char that's a member of set chars
+    * `[!chars]` Match any char _not_ a member of set chars
+    * `[[:class:]]` Match any char that's a member of specified class
+* Common char classes:
+    * `[:alnum:]` Any alphanumeric char
+    * `[:alpha:]` Any alphabet
+    * `[:digit:]` Any number
+    * `[:lower:]` Any lowercase letter
+    * `[:upper:]` Any uppercase letter    
+* `[A-Z]` or `[a-z]` also work, but some issue with them. What is that?
+* The shell expands the wildcards before passing the command to the OS.
+    * Part of several processes that bash performs on the text before it carries out our cmd. Different kinds of expansions, but don't know of other processes.
+    * `echo *` in this cmd the echo cmd doesn't see the star. bash expands the star which matches all filenames and this list of file names is passed to the echo cmd.
+* Pathname expansion is the process by which wildcards and globbing works.
+* For hidden files pathname expansion respects default behavior. To show hidden files this almost works `echo .*` but also includes two extraneous results `.` and `..` which refer to pwd and parent dir respectively. 
+    * This works `ls -d .[!.]?*` Expands to filenames with one dot no second dot, at least one more additional char following the single dot.
+### Tilde Expansion
+* `echo ~` expands to home dir of current user
+* `echo ~foo` expands to user foo's homedir if account foo exists
+### Arithmetic Expansion
+* Allows shell prompt to be used as a calculator.
+* Uses the form `$((_expression_))`
+    * `echo $((3 + 3))`
+* Spaces not significant
+* Expressions can be nested
+    * `echo $(($((5**2)) * 3))` same as `echo $(((5 ** 2) * 3))`
+### Brace Expansion
+* Strange but pretty useful.
+* Leading portion _preamble_ and trailing portion _postscript_.
+* brace expression - comma separated list of strings; range of integers; range of single chars
+* brace expression pattern may not contain whitespace
+* brace expression may be nested
+* `mkdir {2009..2011}-0{..9} {2009..2011}-{10..12}` makes dirs for each month
+### Parameter Expansion
+* More useful in shell scripts than directly on cmd line
+* Shows the contents of variables 
+    * Example: `echo $USER`
+    * `printenv | less` shows a list of all variables available.
+
+## Command Substituion
+  
 
  
