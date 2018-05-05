@@ -3,12 +3,12 @@ This repo is for storing my notes about the Linux command line for quick referen
   
 **Table of Contents**  
 
-[1. What Exactly is The Shell?](#shell)  
-[2. Moving around using the Command Line](#moving around)
+1 [What Exactly is The Shell?](#shell)  
+2 [Moving around using the Command Line](#moving-around)
 
 
 
-## 1. What Exactly is The Shell?
+## What Exactly is The Shell?
 * Command line really refers to the shell.  
 * The _shell_ is a program that takes keyboard commands and passes them to the OS to carry out. 
     * Coz, really if you think about it it's the OS that is carrying out all the commands that you pass through the shell/terminal emulator or through the GUI of any other app that you're running. The OS is creating processes and running apps/programs based on your shell commands or clicks through the GUI of apps that live on your computer.
@@ -24,7 +24,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 * _**Commands**:_ `date`, `cal`, `df` (shows free space on disk drives), _free_ (shows amount of free memory), _exit_ (to close terminal emulator)
 * _Virtual terminal_ or _virtual consoles_ are the terminal sessions running behind the GUI. _What do these do?_
 
-## 2. Moving around using the Command Line
+## Moving around using the Command Line
 * Linux has a _hierarchical directory structure_ and everything in Linux is a file.
 * _Absolute pathnames_ vs _Relative pathnames_
 * Shortcuts with _cd_: `cd` (get you to home dir), `cd -` (get you to previous dir), `cd ~username` (get you to home dir of username)
