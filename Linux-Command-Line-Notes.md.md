@@ -202,7 +202,34 @@ This repo is for storing my notes about the Linux command line for quick referen
     * Example: `echo $USER`
     * `printenv | less` shows a list of all variables available.
 
-## Command Substituion
-  
+### Command Substitution
+* This is also a kind of expansion that bash performs.
+* Allows us to use the output of a command as an expansion
+* Examples:
+    * `echo $(ls)`
+    * `ls -l $(which cp)`
+    * `file $(ls -l /usr/bin/* | grep zip)`
+* The general form is `command $(_commands_)`; can also be enclosed by back ticks.
+* So basically what's happening is similar to pathname expansion. Like in the first example, ls expands to all files and this is an argument list to the echo command. 
+* Basically you're giving a bunch of arguments to the command by using command substitution and expansion. It's still just that one command, like in the examples above, it's `echo file1 file2 ...`; `ls -l /bin/cp`; `file /usr/bin/zzzip /usr/bin/fzzip ...` it's not separate instances of the command like `file /usr/bin/zzzip` followed by `file /usr/bin/fzzip` and so on.     
+
+## Quoting
+* Shell performs word splitting in a command's list of arguments on spaces, tabs and newlines. 
+    * This means unqouted spaces, tabs and newlines are not considered to be part of the text but serve only as separators.
+    * Word splitting also removes extra whitespaces in the list of arguments
+* Shell provides a mechanism called _quoting_ to selectively suppress unwanted expansions.
+### Double Quotes
+* Except `$`, `\` and backtick, all other characters are treated as ordinary characters.
+* => (implies) word splitting, pathname expansion (wildcards), tilde expansion and brace expansion are suppressed.
+* But parameter expansion, arithmetic expansion and command substitution are still carried out.
+* Can use double quotes to work with file names containing spaces.
+* Newlines being considered delimiters has a subtle effect on command substitution. `echo $(cal)` vs `echo "$(cal)"`
+### Single Quotes
+* To suppress all expansions
+### Escaping Characters
+* To quote only a single character. 
+* Using backslash within double quotes of the larger argument. Double quotes used to selectively prevent an expansion.
+* _Commands_: `sleep`, `clear` (clear screen), `history` (display contents of history list stored in .bash_history), `script [file]` (to record an entire shell session and save it to a file). 
+* How do I make .bash_history record all commands? [Check this out later](https://www.google.com/search?q=recording+all+commands+in+bash+history&oq=recording+all+commands+in+bash+history&aqs=chrome..69i57.12565j1j7&sourceid=chrome&ie=UTF-8)
 
  
