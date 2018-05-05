@@ -12,7 +12,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 7 [Using Wildcards or Globbing and Pathname expansion](globbing)  
 8 [Arithmetic Expansion](arithmetic-expansion)  
 9 [Brace Expansion](brace-expansion)  
-10 [Parameter Expansion] (parameter-expansion)  
+10 [Parameter Expansion](parameter-expansion)  
 11 [Command Substitution](command-substitution)  
 12 [Quoting](quoting)  
 13 [Double Quotes](double-quotes)  
