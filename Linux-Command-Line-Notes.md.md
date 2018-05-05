@@ -5,7 +5,19 @@ This repo is for storing my notes about the Linux command line for quick referen
 
 1 [What Exactly is The Shell?](#shell)  
 2 [Moving around using the Command Line](#moving-around)
-
+3 [File and Directory Manipulation](file-directory-manipulation)
+4 [Types of Commands and Learning about them](commands)
+5 [Creating aliases](aliases)
+6 [I/O Redirection](redirection)
+7 [Using Wildcards or Globbing and Pathname expansion](globbing)
+8 [Arithmetic Expansion](arithmetic-expansion)
+9 [Brace Expansion](brace-expansion)
+10 [Parameter Expansion] (parameter-expansion)
+11 [Command Substitution](command-substitution)
+12 [Quoting](quoting)
+13 [Double Quotes](double-quotes)
+14 [Single Quotes](single-quotes)
+15 [Escaping Characters](escaping-chars)
 
 
 ## What Exactly is The Shell?
@@ -179,9 +191,9 @@ This repo is for storing my notes about the Linux command line for quick referen
 * Pathname expansion is the process by which wildcards and globbing works.
 * For hidden files pathname expansion respects default behavior. To show hidden files this almost works `echo .*` but also includes two extraneous results `.` and `..` which refer to pwd and parent dir respectively. 
     * This works `ls -d .[!.]?*` Expands to filenames with one dot no second dot, at least one more additional char following the single dot.
-### Tilde Expansion
-* `echo ~` expands to home dir of current user
-* `echo ~foo` expands to user foo's homedir if account foo exists
+* Tilde Expansion
+    * `echo ~` expands to home dir of current user
+    * `echo ~foo` expands to user foo's homedir if account foo exists
 ### Arithmetic Expansion
 * Allows shell prompt to be used as a calculator.
 * Uses the form `$((_expression_))`
