@@ -4,7 +4,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 **Table of Contents**  
 
 [1. What Exactly is The Shell?](#shell)  
-[2. Moving around using the Command Line] (#moving around)
+[2. Moving around using the Command Line](#moving around)
 
 
 
