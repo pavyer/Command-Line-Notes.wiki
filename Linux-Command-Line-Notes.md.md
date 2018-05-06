@@ -191,6 +191,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 * Pathname expansion is the process by which wildcards and globbing works.
 * For hidden files pathname expansion respects default behavior. To show hidden files this almost works `echo .*` but also includes two extraneous results `.` and `..` which refer to pwd and parent dir respectively. 
     * This works `ls -d .[!.]?*` Expands to filenames with one dot no second dot, at least one more additional char following the single dot.
+    * `-d Directories are listed as plain files (not searched recursively).`
 * Tilde Expansion
     * `echo ~` expands to home dir of current user
     * `echo ~foo` expands to user foo's homedir if account foo exists
