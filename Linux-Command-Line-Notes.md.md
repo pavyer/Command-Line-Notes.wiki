@@ -3,13 +3,13 @@ This repo is for storing my notes about the Linux command line for quick referen
   
 **Table of Contents**  
 
-1 [What Exactly is The Shell?](#shell)  
-2 [Moving around using the Command Line](#moving-around)  
-3 [File and Directory Manipulation](#file-directory-manipulation)  
-4 [Types of Commands and Learning about them](#commands)  
-5 [Creating aliases](#aliases)  
-6 [I/O Redirection](#redirection)  
-7 [Using Wildcards or Globbing and Pathname expansion](#globbing)  
+1 [What Exactly is The Shell?](#what-exactly-is-the-shell)  
+2 [Moving around using the Command Line](#moving-around-using-the-command-line)  
+3 [File and Directory Manipulation](#file-and-directory-manipulation)  
+4 [Types of Commands and Learning about them](#types-of-commands-and-learning-about-them)  
+5 [Creating aliases](#creating-aliases)  
+6 [I/O Redirection](#i/o-redirection)  
+7 [Using Wildcards or Globbing and Pathname expansion](#using-wildcards-or-globbing-and-pathname-expansion)  
 8 [Arithmetic Expansion](#arithmetic-expansion)  
 9 [Brace Expansion](#brace-expansion)  
 10 [Parameter Expansion](#parameter-expansion)  
