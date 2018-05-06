@@ -18,7 +18,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 13 [Double Quotes](#double-quotes)  
 14 [Single Quotes](#single-quotes)  
 15 [Escaping Characters](#escaping-characters)  
-16 [The Environment](#the-environment)
+16 [The Environment](#the-environment)  
 17 [Regular Expressions](#regular-expressions)
 
 ## What Exactly is The Shell?
