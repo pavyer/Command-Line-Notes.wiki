@@ -19,7 +19,8 @@ This repo is for storing my notes about the Linux command line for quick referen
 14 [Single Quotes](#single-quotes)  
 15 [Escaping Characters](#escaping-characters)  
 16 [The Environment](#the-environment)  
-17 [Regular Expressions](#regular-expressions)
+17 [Regular Expressions](#regular-expressions)  
+18 [File Search](#file-search)
 
 ## What Exactly is The Shell?
 * Command line really refers to the shell.  
@@ -433,6 +434,74 @@ our regexs. Because the regex should be passed as is to `grep` and we don't want
     echo '(555) 123-4567' | grep -E '^\(?[0-9]{3}\)? [0-9]{3}-[0-9]{4}'
     (555) 123-4567
     ```
+## File Search
+* `locate`- find files by name
+* `find` - search for files in a directory hierarchy
+* `xargs` - Often used with file-search commands to process the resulting list of files. 
+    * Build and execute command lines from standard input.
+* `touch` - change file times.
+* `stat` - display file or filesystem status.
+* `locate`:
+    * Performs a rapid db search of pathnames and outputs every name that matches given substring.
+    * Example `lcoate bin/zip`, `locate` will seach it's db of pathnames and output any that contain the string bin/zip
+    * Can be combined with grep for more complex search. `locate zip | grep bin`
+    * _locate_ database is created by another program called _updateddb_, usually run periodically as a cron job. Most systems run _updateddb_ daily. So won't have the latest list of files.
+    * Can run the _updateddb_ as superuser
+* `find`: `locate` can find files based solely on name. `find` searches given directory and subdirectories for files based on a variety of attributes.
+    ```
+    find ~ -- produces a list of files in the home dir. simple use
+    -- or, pipe to wc -l to count number of files in home dir
+    find ~ | wc -l
+    ```
+* `find` program can be used to identify files that meet specific criteria and it does this through application of `tests`, `actions` and `options`. This is different compared to how regular commands have just options and arguments. You have _tests_, _actions_ and _options_ for `find`.
+* **Tests** -- So you have a bunch of tests that you can use for identifying files
+* **Operators** -- And you can combine these tests with operators like `-and`, `-or`, `-not`, and the `()` parens for grouping these expressions to identify files with ever more specificity.
+* **Actions** -- `find` allows actions to be performed on the files returned by the search and this is by specifying actions in your `find` command.
+    * Predefined actions that the `find` cmd provides
+    * User-defined actions by using the `-exec` action: `-exec your_command {};`
+* **Options** -- Used to control scope of a find search. Used with other tests and actions in find expression. Defines depth of search and different mount points etc.
+* So the general format of the `find` cmd is:
+    * `find directory directory2 ... tests(tests combined with operators) options actions(predefined or user defined)` -- can specify single or multiple directories 
+    ```
+    find ~ -type -f -name "*.jpg" -size +1M | wc -l -- Count number of jpg files of size >1M 
+    
+    find ~ \(-type f -not -perm 0600\) -or \(-type d -not -perm 0700\) --default action of `find` is to print all matching files to standard input.
+    --or single quoting when using the parens
+    find ~ '(-type f -not -perm 0600) -or (-type d -not -perm 0700)'
+    ``` 
+* `-exec your_command '{}' ';'` {} is a symbolic representation of current pathname. semicolon is a required delimiter indicating end of cmd.
+* Executing user-defined action interactively, by using the `-ok` action instead of the `-exec` action. user prompted before execution of each specified command.
+    * `find ~ -type f -name 'bar*' -ok ls -l '{}' ';'`
+* When the `-exec` action is used, it launches a new instance of the specified cmd each time a matching file is found. Sometimes we may prefer combining all search results and launching a single instance of command. `ls -l file1 file2 ...` instead of:
+    ```
+    ls -l file1
+    ls -l file2
+    ...
+    ```
+* Two ways to do this. Using traditional `xargs` external cmd or using new feature of `find`.
+    * By changing trailing semicolon char to plus sign, activate ability of `find` to combine search results into an argument list for single execution of desired command.
+    ```
+    find ~ -type f -name 'bar*' -exec ls -l '{}' ';' -- executes ls each time a matching file is found.
+    find ~ -type f -name 'bar*' -exec ls -l '{}' + -- ls has to execute only once
+    ```
+    * Same result as above using `xargs`, `xargs` accepts input from standard input and converts it into an argument list for a specified command.
+    ```
+    find ~ -type f -name 'bar*' -print | xargs ls -l
+    ```
+    * When a cmd line exceeds the max length supported by the system, xargs executes specified cmd with the max number of arguments possible and then repeats this process until the standard input is exhausted. run `xargs --show-limits` to see max size of cmd line.
+* Dealing with files that have embedded spaces. By default spaces are treated as delimiters by bash and xargs and you can't really can't handle them file within filenames. but `find` and `xarg` allow the optional use of a null character as argument separator. 
+    * ASCII null char represents number zero, while space char is represented by number 32. 
+    * `find` provides action `print0`, which produces null separated output instead of space separated output. 
+    * `xarg` has the `--null` option which accepts null separated input. When you use `-null` option with `xargs`, xargs ignores the spaces and is really looking for the nulls to delimit the arguments.
+    * `find ~ -iname '*.jpg' -print0 | xargs --null ls -l` this handles filenames with embedded spaces gracefully.
+* An interesting example:
+    ```
+    mkdir -p playground/dir-{00{1..9},0{10.99},100} -- makes a 100 dirs
+    touch playground/dir-{00{1..9},0{10.99},100}/file-{A..Z} -- makes 26 files in each of the 100 dirs
+    ```
+* `stat`: sort of like `ls`; cmd reveals all that the system understands about a file and its attributes.  
+* http://www.oracle.com/technetwork/articles/calish-find-087766.html
+
  
  
 
