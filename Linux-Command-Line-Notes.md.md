@@ -8,7 +8,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 3 [File and Directory Manipulation](#file-and-directory-manipulation)  
 4 [Types of Commands and Learning about them](#types-of-commands-and-learning-about-them)  
 5 [Creating aliases](#creating-aliases)  
-6 [I/O Redirection](#i/o-redirection)  
+6 [Input Output Redirection](#input-output-redirection)  
 7 [Using Wildcards or Globbing and Pathname expansion](#using-wildcards-or-globbing-and-pathname-expansion)  
 8 [Arithmetic Expansion](#arithmetic-expansion)  
 9 [Brace Expansion](#brace-expansion)  
@@ -134,7 +134,7 @@ This repo is for storing my notes about the Linux command line for quick referen
 * List all aliases by typing `alias`
 * To persist your alias, add the alias definition to your .bash_profile.
 
-## I/O Redirection
+## Input Output Redirection
 * Ability to redirect I/O of commands and files to combine multiple commands and form powerful pipelines.
 * Standard input, output and error
 * Cmds we've come across so far produce output of some kind. 
