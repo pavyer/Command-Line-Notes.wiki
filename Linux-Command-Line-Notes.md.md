@@ -309,6 +309,115 @@ This repo is for storing my notes about the Linux command line for quick referen
 * Ideas on modifying the bash_profile:
     * https://natelandau.com/my-mac-osx-bash_profile/
   
+## Regular Expressions
+* _regular expressions_ are symbolic notations used to identify patterns in text.
+* Similar to shell's wildcard method of matching file and pathnames but on a much grander scale. Globbing doesn't support any of POSIX grep's meta characters except `*` and `?` and char ranges. and `{}` represents brace expansion. so it's really useful to not get mixed up between globbing and grep, and the meta characters and their meanings in the two contexts.
+* regexs vary slightly from tool to tool and language to language.
+* Only POSIX std covered here.
+* `grep` search through text.
+    * `grep` derived from _global regular expression print_.
+    * `grep` searches text files for occurance of a specified regex and prints any line containing a match to the standard output.
+    * `grep [options] regex [file ...]`
+* Commonly used options of `grep`:
+    * `-i` or `--ignore-case`
+    * `-v` or `--invert match`: print every line that does **not** contain a match.
+    * `-c` or `--count`: Print only number of matches and not the matched lines themselves.
+    * `-l` or `--files-with-matches`: print name of file that contains a match instead of lines themselves. Useful when grepping through a directory and want to narrow down to a subset of files with that pattern.
+    * `-L` or `files-without-match`: inverse of above
+    * `-n` or `--line-number`: prefix each matching line with the number of the line within the file.
+    * `-h` or `--no-filename`: for multifile searches, suppress output of filenames.
+* _Metacharacters and Literals_: 
+    * The characters in regex like `abcde` are all _literals_, in that they match themselves.
+    * _metacharacters_ are used to specify more complex matches.
+    * metacharacters are:
+        * `^ $ . [ ] { } - ? * + ( ) | \`
+    * backslash char used in few cases to create _metasequences_(?)
+        * also used to escape metachars so they can be treated as literals
+* Regex metachars are also chars that have special meaning to the shell. Therefore very important to single quote 
+our regexs. Because the regex should be passed as is to `grep` and we don't want bash to do anything with the regex that we're trying to provide to `grep`.
+* **The Any Character**: dot or period character, used to match any character. If included in a regex will match any char in that chat position.
+    grep -h '.zip' dirlist*.txt
+    bunzip2
+    bzip2
+    bzip2recover
+    gunzip
+    gzip
+    gpg-zip
+    unzipfx
+    ...
+    * The `zip` program was not found, because inclusion of the dot metachar in our regex increased length of our required match to 4 chars.
+    * If nay files had contained file extension `.zip`, they would've been matched, because the period char in file extension is treated as "any char" too.
+* **Anchors**: `^` caret and `$` dollar signs are treated as anchors in regexs.
+    * `^` causes match to occur only if regex is found at beginning of the line.
+    * `$` causes match to occur only if regex is found at the end of the line.
+    grep -h '^zip' dirlist*.txt
+    zip
+    zipcloak
+    ...
+    
+    grep -h 'zip$' dirlist*.txt
+    gunzip
+    funzip
+    ...
+* `/usr/share/dict` dir may contain one or several dictionaries.
+    * `grep -i '^..j.r$' /usr/share/dict/words`
+* **Bracket Expressions and Character Classes**: Match a single char from a specified set of chars using bracket expressions. Using bracket expressions can specify a set of chars (including otherwise metachars) to be matched.
+    grep -h '[bg]zip' dirlist*.txt
+    bzip
+    gzip
+    
+    * A set may contain any number of chars
+    * Metachars lose special meaning in the brackets
+    * `^` still has meaning in brackets, means negative; loses this special meaning if not the first char in the bracket expression. `[^bg]` gives the negative of b and g while `[b^g]` matches b or ^ or g.
+    * `-` used to indicate char range
+    grep -h '[^bg]zip' dirlist*.txt
+    bunzip2
+    gunzip
+    unzip
+    prezip-bin
+    ...
+* Character ranges:
+    grep -h '^[A-Z]' dirlist*.txt
+    MAKEDEV
+    GET
+    ...
+    grep -h '^[A-Za-z0-9]' dirlist*.txt
+* `grep -h [A-Z] dirlist*.txt` will match every filename containing an uppercase letter. while `grep -h '[-AZ]' dirlist*.txt` will match every filename containing a dash, uppercase A or uppercase Z.
+* POSIX Character ranges -- google for it. Basically you want to use this if `echo $LANG` is `en_US.UTF-8`. Because the POSIX collation order follows the dictionary order: `aAbBcC...` while the ASCII collation order is `ABCDE...abcde...` and so the range [A-Z] will work as expected when using ASCII collation order but not as expected when using the POSIX collation order.
+* To see locale settings `locale` cmd
+* POSIX Basic vs Extended Regular Expressions: BRE vs ERE. Difference between the two is a matter of metacharacters recognized.
+    * BRE recognizes only `^ $ . [ ] * -` as metacharacters. All other chars are considered literals.
+    * ERE adds these metachars `( ) { } ? + |`
+    * BRE treats `( ) { }` as metachars if they are escaped with a backslash.
+    * In ERE if there's a backslash preceding any metachar then it's treated as a literal.
+* **Alternation**: Allows a match to occur from among a set of expressions.
+    echo "AAA" | grep -E 'AAA|BBB|CCC'
+    AAA
+    * Use parens `()` to combine alternation with other regex elements.
+    grep -Eh '^(bz|gz|zip)' dirlist*.txt  -- begins with either bz, gz or zip
+    
+    grep -Eh '^bz|gz|zip' dirlist*.txt -- begins with bz or contains gz or contains zip
+* **Quantifiers**: Specifying the number of times an element is matched
+    * `?` -- Match an element zero times or one time. In effect "make the preceding element optional."
+    * Phone number match example: trying to match cases where the first 3 digits are in parens and not in parens both.
+    echo '(555) 123-4567' | grep -E '^\(?[0-9][0-9][0-9]\)? [0-9][0-9][0-9]'
+    (555) 123-4567
+    echo '555 123-4567' | grep -E '^\(?[0-9][0-9][0-9]\)? [0-9][0-9][0-9] [0-9][0-9][0-9][0-9]'
+    555 123-4567
+    * We follow the paren chars with the question mark to indicate they are to matched zero or one time.
+    * Since parens are metachars in ERE precede them with backslash.
+* `*` -- Match an element zero or more times.
+* `+` -- Match an element one or more times. Works much like `*` but requires at least one instance of preceding element to cause a match.
+* `{ }` -- Match an element a specific number of times. {} used to express min and max numbers of required matches. May be specified 4 possible ways.
+    * {n} -- Match the preceding element if it occurs exactly n times.
+    * {n,m} -- Match the preceding element if it occurs n times, but no more than m times. Between n and m.
+    * {n,} -- Match the preceding element if it occurs n or more times.
+    * {,m} -- Match the preceding element if it occurs no more than m times.
+    echo '(555) 123-4567' | grep -E '^\(?[0-9]{3}\)? [0-9]{3}-[0-9]{4}'
+    (555) 123-4567
  
+ 
+
+      
 
 
