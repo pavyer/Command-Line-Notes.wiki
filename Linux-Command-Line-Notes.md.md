@@ -20,7 +20,8 @@ This repo is for storing my notes about the Linux command line for quick referen
 15 [Escaping Characters](#escaping-characters)  
 16 [The Environment](#the-environment)  
 17 [Regular Expressions](#regular-expressions)  
-18 [File Search](#file-search)
+18 [File Search](#file-search)  
+19 [Networking](#networking)
 
 ## What Exactly is The Shell?
 * Command line really refers to the shell.  
@@ -502,9 +503,36 @@ our regexs. Because the regex should be passed as is to `grep` and we don't want
 * `stat`: sort of like `ls`; cmd reveals all that the system understands about a file and its attributes.  
 * http://www.oracle.com/technetwork/articles/calish-find-087766.html
 
- 
- 
-
-      
-
-
+## Networking
+* `ping`: Most basic n/w cmd. sends a special n/w packet called IMCP ECHO_REQUEST to specified host. Most hosts reply to it allowing the connection to be verified. For security some may not reply. Also common for firewalls to block IMCP traffic.
+* `traceroute`: displays list of all "hops" n/w traffic takes to get from local host to remote. `***` for routers that don't provide info.
+* `netstat`: examine network settings and statistics. can do lot of stuff with this.
+    * `netstat -ie` shows n/w interfaces on system. _eth0_ is ethernet interface _lo_ is loopback interface, virtual interface the system uses to "talk to itself."
+    * Look for UP, presence of valid IP address in `inet addr` field.
+    * If using DHCP (Dynamic host config protocol), valid ip in `inet addr` confirms DHCP is working.
+    * `netstat -r` shows kernel n/w routing table.
+* `ftp`: transfer files over n/w. does so in clear. so not useful anymore.
+* `lftp`: better than ftp
+* `wget`: Non-interactive n/w downloader. Pretty cool. Downloads webpages and all. Can download entire websites. Check man page.
+* Secure communication with remote hosts -- SSH or secure shell
+    * Solves 2 basic problems of secure communication
+        * First, authenticates that the remote host is who it says it is (preventing man-in-the-middle attacks)
+        * Second, encrypts all communication between local and remote hosts.
+* SSH consists of 2 parts:
+    * SSH server: runs on remote host listens for incoming connections on port 22.
+    * SSH client: on local system to communicate with the remote server/host.
+* Most common implementation of ssh is _OpenSSH_ from BSD project. To enable system to receive remote connections must have _OpenSSH-server_ package installed, configured, and running. And if behind firewall, must allow incoming n/w connections on TCP port 22.
+* Can install OpenSSH-server and use localhost as the name of remote host. this way local system will create connections with itself.
+* First time ssh to a server, we get a msg saying this remote server is not known and do you want to trust it? And you type yes.
+    * `ssh some-server` also `ssh guy@some-server`
+* If ssh auth is not successful, man in the middle warning shown.
+    * Usually due to OS or ssh server reinstall on remote host. Remove previous entry from ~.known/hosts and retry.
+    * Or actual man in middle attack. So check with remote host admin when you see this msg.
+* Can also execute single commands with ssh:
+    ```
+    ssh server 'ls *' > dirlist.txt -- do an ls on remote server and direct o/p to a file on our local system
+    -- single quote because we want the command to go to the remote server. and no pathname expansion to be performed on local system.
+    ```
+* `scp` and `sftp`: Two programs provided by OpenSSH, makes use of SSH-encrypted tunnel to copy files over the n/w. 
+* What's the difference b/w scp and sftp? Is sftp faster than scp?
+* `sftp` does not require ftp server to be running on remote host (advantage over conventional ftp). Only requires the SSH server. So any remote machine that can connect with the SSH client can also be used as a FTP-like server.  
