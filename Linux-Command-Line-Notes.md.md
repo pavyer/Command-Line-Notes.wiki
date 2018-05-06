@@ -425,10 +425,10 @@ our regexs. Because the regex should be passed as is to `grep` and we don't want
 * `*` -- Match an element zero or more times.
 * `+` -- Match an element one or more times. Works much like `*` but requires at least one instance of preceding element to cause a match.
 * `{ }` -- Match an element a specific number of times. {} used to express min and max numbers of required matches. May be specified 4 possible ways.
-    * {n} -- Match the preceding element if it occurs exactly n times.
-    * {n,m} -- Match the preceding element if it occurs n times, but no more than m times. Between n and m.
-    * {n,} -- Match the preceding element if it occurs n or more times.
-    * {,m} -- Match the preceding element if it occurs no more than m times.
+    * `{n}` -- Match the preceding element if it occurs exactly n times.
+    * `{n,m}` -- Match the preceding element if it occurs n times, but no more than m times. Between n and m.
+    * `{n,}` -- Match the preceding element if it occurs n or more times.
+    * `{,m}` -- Match the preceding element if it occurs no more than m times.
     ```
     echo '(555) 123-4567' | grep -E '^\(?[0-9]{3}\)? [0-9]{3}-[0-9]{4}'
     (555) 123-4567
