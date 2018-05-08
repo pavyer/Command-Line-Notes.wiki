@@ -1,0 +1,85 @@
+## Intro
+
+Useful cmds and constructs for creating shell scripts. Let's practice writing the scripts in the actual github section and use the wiki section for notes, explanations and quick reference.
+
+## Useful Stuff
+* A quoted string may include newlines, and therefore contain multiple lines of text. Shell will keep reading the text until it encounters the closing quotation mark. Works also on the command line.
+```
+# In script:
+echo " Stuff
+  stuff
+stuff "
+
+# On cmd line:
+echo " Stuff
+> stuff
+> stuff 
+"
+```
+* The leading `>` char us the shell prompt contained in `PS2` shell variable.
+
+* **Variables and Constants**: Just use it or create it. Shell doesn't require variable to be first declared.
+    * Because of this got to pay attention to the spelling of your variables.
+    ```
+    foo="yo"
+    echo $foo
+    yo
+    echo $fool
+        
+    ```
+    * In the above, `echo $fool` creates a variable called fool and set it to an empty value.
+* Rules for variable naming:
+    * Variable names may consist of alphanumeric and underscore characters.
+    * First char of a variable name must be either a letter or an underscore.
+    * Space and punctuation symbols are not allowed.
+* Shell makes no distinction between variables and constants, these terms mostly for our convenience.
+* Common convention is to use uppercase names for constants and lowercase for variables.
+* `HOSTNAME`: shell variable that stores the network name of the machine.
+* Shell provides a rarely used feature to enforce immutability of constants.
+    * `declare -r TITLE="Home page"`
+    * `declare -i distance=5` -- to declare as an integer. but again rarely used. may be used for some formal scripts.
+* So variable assignment and expansion:
+    ```
+    var=10 ## for assignment
+    ## Expansions:
+    $var      # use the variable
+    ${var}    # same as above
+    ${var}bar # expand var, and append "bar" too
+    $varbar   # same as ${varbar}, i.e expand a variable called varbar, if it exists.
+    ```
+    * https://stackoverflow.com/questions/8748831/when-do-we-need-curly-braces-around-shell-variables
+* Assigning the results of a command to a variable:
+    * `d=$(ls -l file)`
+    * Can also enclose the `ls -l file` in back ticks.
+* **Here Documents**
+    * A different way of I/O redirection, where we embed a body of text into our script and feed it into the standard input of a command. 
+    ```
+    command << token
+    text
+    token
+    ## Example of above form, using cat and a here document:
+
+    cat << _EOF_
+    Humpty dumpty
+    sat on a wall
+    ...
+    _EOF_
+    
+    ## Instead of with echo:
+    echo " Humpty dumpty
+    sat on a wall
+    ..."    
+    ``` 
+    * String _EOF_ (end of file, common convention) marks end of embedded text. This token must appaer alone with no trailing spaces on the line to mark the end of the here document.
+    * Check what happens to single and double quotes in text in a here document. Not sure about the behavior of quoting.
+    * Here documents can be used with any command that accepts standard input. 
+    ```
+    ## Pass a series of cmds to ftp program to retrieve a file from remote host:
+    ftp -n << _EOF_
+    open $FTP_SERVER
+    cd $FTP_PATH
+    ...
+    _EOF_
+    ```
+    * Changing redirection operator from `<<` to `<<-`, means shell will ignore leading tab chars in the here document. Means here doc can be indented => better readability.
+
