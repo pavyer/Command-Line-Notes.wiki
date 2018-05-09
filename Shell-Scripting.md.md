@@ -83,3 +83,30 @@ echo " Stuff
     ```
     * Changing redirection operator from `<<` to `<<-`, means shell will ignore leading tab chars in the here document. Means here doc can be indented => better readability.
 
+## Shell functions
+* "Miniscripts" located within larger scripts.
+* Two ways of defining functions
+    ```
+    function name {
+             commands
+             return 
+    }
+    ```
+    ```
+    name () {
+            commands
+            return
+    }
+    ```
+* Both forms are equivalent.
+* For function calls to be recognized as shell functions and not interpreted as names of external programs, shell function definitions must appear in the script before they are called.
+* Variables and constants in shell are by default global variables.
+* In order to create local variables local to the shell function, need to declare those variables with the `local` keyword before assignment.
+    ```
+    local foo
+    foo=1
+    ```
+* Top-down design - allows us to break large, complex tasks into many small, simple tasks.
+* By adding empty functions, called _stubs_ in the program, we can verify the logical flow of the program at an early stage. Within a stub good idea to include something that provides some feedback to us, with an `echo` or a `print` statement.
+* `<pre>...</pre>` html tags for preserving the formatting of the content within.
+* Shell functions in your `.bash_profile` or `.bashrc`, preferred method of creating small commands for personal use instead of aliases. Since aliases are very limited in the kind of commands and shell features they support, whereas shell functions allow anything that can be scripted.
