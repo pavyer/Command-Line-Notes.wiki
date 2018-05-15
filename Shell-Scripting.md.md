@@ -147,3 +147,65 @@ echo " Stuff
 * By adding empty functions, called _stubs_ in the program, we can verify the logical flow of the program at an early stage. Within a stub good idea to include something that provides some feedback to us, with an `echo` or a `print` statement.
 * `<pre>...</pre>` html tags for preserving the formatting of the content within.
 * Shell functions in your `.bash_profile` or `.bashrc`, preferred method of creating small commands for personal use instead of aliases. Since aliases are very limited in the kind of commands and shell features they support, whereas shell functions allow anything that can be scripted.
+
+## Flow Control: Branching or testing and deciding with IF statement
+* General form of the `if` statement:
+    ```
+    if commands; then
+        commands
+    [elif commands; then
+        commands...]
+    [else 
+        commands]
+    fi
+    ```
+* Example
+    ```
+    # Single line if statement
+    if [$x = 5]; then echo "equals 5"; else echo "does not equal 5"; fi
+    ``` 
+* Exit Status: Commands, scripts and shell functions all, everything that executes through bash issues a value to the system when terminated. Value is an integer in range 0-255.
+    * 0 indicates success, any other value indicates failure.
+    * shell provides parameter to examine exit status. `echo $?` where `?` stores the exit status of the last command run
+    * man pages often include section for "Exit Status", describing different failures.
+* `true` command always executes successfully and returns a status of `0`. `false` always returns exit status of `1`. both are shell builtins.
+    * Can use these to verify the working of `if` statement.
+* Using test. `test` command performs a variety of checks and comparisons. two equivalent forms:
+    * `test expression`
+    * [ expression ] `more popular`
+* File expressions, expressions used to evaluate status of files. http://tldp.org/LDP/Bash-Beginners-Guide/html/sect_07_01.html
+    ```
+    FILE=~/.bashrc
+    if [-e "$FILE"]; then
+        if [-f "$FILE"]; then
+            echo "$FILE is a regular file."
+        fi
+        if [-d "$FILE"]; then 
+            echo "$FILE is a directory."
+        fi
+    else 
+        echo "$FILE does not exist"
+        exit 1
+    fi
+    exit
+    ```
+    * Parameter $FILE is quoted within the expressions as defense against parameter being empty. Not required for it be quoted. 
+    * If $FILE were to be empty would cause an error, the operators would be interpreted as non-null strings rather than operators. Using the quotes around the parameter ensures that the operator is always followed by a string, even if the string is empty.
+    * `exit` cmd accepts a single optional argument, which becomes the script's exit status. defaults to `0` if no argument passed.
+    * `exit` cmd in example above on last line is a formality not doing anything since when a script _runs off the end_ or reaches end-of-file, it terminates with exit status of `0` by default.
+
+* Shell functions can also return an exit status by passing integer argument to `return`. Using above example within larger script, last line `echo "$FILE does not exist"` `return 1`.
+* When using `<` or `>` operators in if test then should be quoted otherwise interpreted as redirection.
+* More modern version of `test` has syntax: `[[ expression ]]`. Where `expression` is an expression that evaluates to either a `true` or `false`.
+* `[[ ]]` commands similar to `test` supports all of its expressions, but add an important new string expression.
+    * `string =~ regex` returns true if string1 is matched by ERE regex.
+    * With `[[ ]]`, `==` operator supports pattern matching same way as pathname expansion does. So makes `[[ ]]` useful for evaluating file and pathnames.
+* `(( ))` compound command for operating on integers. supports full set of arithmetic evaluations. Since `(( ))` is part of shell syntax and deals only with integers recognizes variables by name and doesn't require expansions to be performed.
+* Combining expressions: AND, OR, NOT. with `test`: `-a`, `-o` and `!`. With `[[]]` and `(())`: `&&`, `||` and `!`.
+    * Can use parens to group expressions. Should be escaped `\(...\)`.
+* Control Operators: Alternate way of branching:
+    * `command1 && command2`: command1 is executed and command2 is executed if, and only if, `command1` is successful.
+    * `command1 || command2`: command1 is executed and command2 is executed if, and only, `command1` is unsuccessful.
+* `id` command, `-u` outputs numeric id of effective user. superuser is always zero. 
+    
+
