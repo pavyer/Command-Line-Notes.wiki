@@ -22,7 +22,6 @@ This repo is for storing my notes about the Linux command line for quick referen
 17 [Regular Expressions](#regular-expressions)  
 18 [File Search](#file-search)  
 19 [Networking](#networking)  
-20 [Shell Scripting Basics](#shell-scripting-basics)
 
 ## What Exactly is The Shell?
 * Command line really refers to the shell.  
