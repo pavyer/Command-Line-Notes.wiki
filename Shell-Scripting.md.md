@@ -2,6 +2,30 @@
 
 Useful cmds and constructs for creating shell scripts. Let's practice writing the scripts in the actual github section and use the wiki section for notes, explanations and quick reference.
 
+## Shell Scripting Basics
+* _shell script_ is a file containing a series of commands.
+* shell reads this file and carries out the commands as though they were entered on the command line.
+* shell is unique in that it is 1. a powerful command-line interface to the system and 2. a scripting language interpreter.
+* most things that can be done on cmd line can be done in scripts and vice-versa.
+* High level steps of writing a shell script:
+    * Write script
+    * Make the script file executable
+    * Add the location of the script to the PATH variable so bash automatically find the script when you type it's name and avoid typing full path to the script.
+* Simple script:
+    ```
+    #!/bin/bash
+    # Simple script
+    echo 'Hello World!'
+    ```
+    * `#!` is the _shebang_ construct. used to tell the system name of the interpreter to be used to execute the following script. should be included in all shell scripts.
+    * Enable permissions with 755 - executable for all and 700 executable for owner. scripts must be readable to be executed.
+    * Can create your own bin dir in home dir and add all your custom scripts there. or add to `usr/local/bin`.
+    * In bashrc or bash_profile: `export PATH=~/bin:"$PATH"`
+* `. .bashrc` `.` dot cmd is a synonym for the `source` cmd. it's a shell builtin.
+* May consider using long option names in scripts to improve readability.
+* Can break up long, complex cmds in scripts with indentation and line continuation. line continuations are backslash-linefeed sequences. basically the `\ ` at end of line of multiline bash cmds. so also you can think of this as escaping the newline char which is parsed as a word delimiter by bash when it does word splitting on options and arguments and expansions. 
+* scripts can use tabs for indentation but cmd line cannot because tabs used to activate completion.  
+
 ## Useful Stuff
 * A quoted string may include newlines, and therefore contain multiple lines of text. Shell will keep reading the text until it encounters the closing quotation mark. Works also on the command line.
 ```
