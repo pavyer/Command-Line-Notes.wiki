@@ -95,7 +95,20 @@ echo " Stuff
     ..."    
     ``` 
     * String _EOF_ (end of file, common convention) marks end of embedded text. This token must appaer alone with no trailing spaces on the line to mark the end of the here document.
-    * Check what happens to single and double quotes in text in a here document. Not sure about the behavior of quoting.
+    * Single and double quotes are ignored by bash in here documents. Meaning, single and double quotes don't work and prevent expansions in here documents. So can freely embed quotes in here documents.
+    ```
+    foobar="some text"
+    cat << _EOF_
+    > $foobar
+    > "$foobar"
+    > '$foobar'
+    > \$foobar
+    > _EOF_
+    some text
+    "some text"
+    'some text'
+    $foobar
+    ```
     * Here documents can be used with any command that accepts standard input. 
     ```
     ## Pass a series of cmds to ftp program to retrieve a file from remote host:
