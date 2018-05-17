@@ -277,7 +277,36 @@ done < distros.txt
 ## Troubleshooting 
 * Use `set` for tracing. `set -x` _Print commands and their arguments as they are executed._ `set +x` to turn off tracing.
 
-
- 
+## Branching with CASE
+* General syntax is:
+    ```
+    case word in
+      [pattern [| pattern]...) commands ;;] ...
+    esac
+    ```
+* Example:
+    ```
+    case $REPLY in 
+        0) echo "Program done."
+           exit
+           ;;
+        1) echo "foobar"
+           exit
+           ;;
+         2) echo "foo"
+            exit
+            ;;
+         *) echo "Invalid entry" >&2
+            exit 1
+            ;;
+    esac
+    ```
+* _case_ cmd looks at value of _word_, in above example value of REPLY variable and attempts to match it against one of the specified _patterns_.
+* When a match is found, the _commands_ associated with the specified patterns are executed. 
+* After a match is found, no further matches are attempted.
+* Patterns used by case are same as ones used by pathname expansion.
+* Patterns are terminated with a `)` character.
+* `*)` matches any value of word. good practice to include this as last pattern to catch any possible invalid values.
+* Can use or to match on patterns useful for matching both lower and uppercase chars. Example: `q|Q` or `a|A`. 
 
 
