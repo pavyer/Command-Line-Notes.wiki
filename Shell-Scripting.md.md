@@ -208,4 +208,76 @@ echo " Stuff
     * `command1 || command2`: command1 is executed and command2 is executed if, and only, `command1` is unsuccessful.
 * `id` command, `-u` outputs numeric id of effective user. superuser is always zero. 
     
+## Reading keyboard input with the read command
+* `read [-options] [variable...]` it's a shell builtin
+* Can be used to read keyboard input or, when redirection is employed, a line of data from a file.
+* If no variable is supplied, the shell variable REPLY contains the line of data.
+* Options:
+    * `-a`: Assign input to array starting with index 0
+    * `-d` _delimiter_: first char in string _delimiter_ is used to indicate end of input, rather than a newline char.
+    * `-e`: Use Readline to handle input. Allows input editing in same manner as the command line.
+    * `-n` _num_: Read _num_ chars of input, rather than an entire line.
+    * `-p` _prompt_: display _prompt_ for input
+    * `-r`: Raw mode. Do not interpret backslash chars as escapes.
+    * `-s`: Silent mode. Don't echo chars to display as they are typed. Useful for inputting passwords and other confidential info.
+    * `-t` _seconds_: Timeout. Terminate input after _seconds_. returns non zero exit status if times out.
+    * `-u` _fd_: Use input from file descriptor _fd_, rather than std input.
+* Basically _read_ assigns fields from standard input to the specified variables.
+* `echo -n` suppress trailing newline
+* Separating input fields with shell variable IFS or Internal Field Separator.  
+    * Default value of _IFS_ contains a space, a tab, and a newline char, each of which will separate items from one another.
+    ```
+    IFS=":" read user pw uid gid name home shell <<< "$file_info"
+    ```
+    * In above example, `IFS=":"`, an example of the shell allowing one or more variable assignments taking place immediately before a command. These assignments alter the environment for the command that follows. Effect is temporary, only changing the environment for the duration of the command. Alternate way of doing this is:
+    ```
+    OLD_IFS="$IFS"
+    IFS=":"
+    read user pw uid gid name home shell <<< "$file_info"
+    IFS="$OLD_IFS"
+    ```
+    * `<<<` operator indicates a `here string`. Like a here document, but shorter, consisting of a single line.
+    * piping the line from the file to read won't work because of how cmds in a pipeline are executed in subshells. `echo "$file_info" | IFS=":" read user pw uid gid name home shell` won't work.
+* In bash and other shells, pipelines create _subshells_, which are copies of the shell and its environments that are used to execute the command in the pipeline.
+* _subshells_ create copies of the environment for the processes to use while they execute. When the processes finish, the copy of the environment is destroyed. This means that _a subshell can never alter the environment of its parent process_.
+    * `echo "foo" | read`: _read_ assigns value foo to REPLY in its subshell environment, but when the command exits, the subshell and its environment are destroyed, and the effect of the assignment is lost.
+    * Using here strings is one way of working around this behavior.
+* Can validate input with the _read_ and _if_ statements.
+* Can create selection menus and use the read statements to get the choice from user.
+
+## Looping with WHILE 
+* `while commands; do commands; done` general syntax.
+* Evaluates exit status of list of commands. As long as exit status is 0, performs commands inside of the loop.
+* Breaking out of a loop: 
+    * `break`: immediately terminates the loop.
+    * `continue`: causes the remainder of the loop to be skipped, and program control resumes with the next iteration of the loop.
+    * Usually used when creating an endless loop with `while true; do ...; done`.
+
+## Looping with UNTIL
+* Much like _while_, but instead exits a loop on zero exit status.
+* `while` vs `until` depends on what allows the clearest test to be written.
+
+## Reading files with loops
+```
+#!/bin/bash
+
+# read lines from file
+
+while read distro version release; do 
+    printf "" \
+    ...
+    ...
+done < distros.txt 
+```
+* To redirect file to loop, place redirection operator after `done` statement. 
+    * Loop will use `read` cmd to input fields from redirected file. 
+    * read cmd will exit after each line is read, with 0 exit status till end-of-file is reached. At which point read will exit with non zero status and terminate loop.
+* Also possible to pipe standard output to a loop. Important to remember that a pipe will execute the loop in a subshell and any variables created or assigned within loop will be lost when loop terminates.
+
+## Troubleshooting 
+* Use `set` for tracing. `set -x` _Print commands and their arguments as they are executed._ `set +x` to turn off tracing.
+
+
+ 
+
 
