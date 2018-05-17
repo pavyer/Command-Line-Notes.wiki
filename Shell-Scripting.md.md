@@ -307,6 +307,6 @@ done < distros.txt
 * Patterns used by case are same as ones used by pathname expansion.
 * Patterns are terminated with a `)` character.
 * `*)` matches any value of word. good practice to include this as last pattern to catch any possible invalid values.
-* Can use or to match on patterns useful for matching both lower and uppercase chars. Example: `q|Q` or `a|A`. 
+* Can use `or` to match on patterns useful for matching both lower and uppercase chars. Example: `q|Q` or `a|A`. 
 
 
