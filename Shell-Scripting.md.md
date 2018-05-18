@@ -309,4 +309,63 @@ done < distros.txt
 * `*)` matches any value of word. good practice to include this as last pattern to catch any possible invalid values.
 * Can use `or` to match on patterns useful for matching both lower and uppercase chars. Example: `q|Q` or `a|A`. 
 
+## Positional Parameters
+* Shell provides a set of variables called positional parameters that contain the individual words on the cmd line.
+* The variables are named 0 through 9 and beyond. To access more than 9 parameters, can use parameter expansion, enclose the number in braces, ${10}, %{55} etc.
+* Even when no arguments are provided, $0 will always contain the first item appearing on the cmd line, which is the pathname of the program being executed.
+* `$#` is a variable provided by the shell for storing the number of arguments on the cmd line.
+* `shift` builtin that provides access to many arguments. Example `cmd *` where * expands to the files in the directory. 
+    * `shift` cmd causes each parameter to "move down one" each time it is executed.
+    * With `shift` possible to get by with only one parameter in addition to $0 which never changes.
+    ```
+    count=1
+    while [[$# -gt 0]]; do
+        echo "Argument $count = $1"
+        count=$((count + 1))
+        shift
+    done
+    ```
+    * Each time shift is executed, value of $2 is moved to $1, value of $3 is moved $2 and so on. And value of $# is reduced by 1.
+* `basename $0` basename cmd removes leading portion of a pathname, leaving only basename of a file.
+* Handling all positional parameters at once or en masse with `$*` or `$@` variables.
+    * `$*` Expands into list of positional parameters , starting with 1. When surrounded by double quotes, expands into a double quoted string containing all the positional parameters, each separated by the first char of the IFS shell variable (by default a space char).
+    * `$#` Expands into a list of positional parameters, starting with 1.When surrounded by double quotes, it expands each positional parameter into a separate word surrounded by double quotes.
+    * "$@" is useful for most situations, and gets us the word as entered on the cmd line.
+
+## Looping with FOR
+```
+for variable [in words]; do
+    commands
+done
+```
+    * _variable_ is the name of a variable that will increment during the execution of the loop
+    * _words_ is ann optional list of items that will be sequentially assigned to _variable_
+    * _commands_ are commands to be executed on each iteration of the loop.
+```
+for i in A B C D; do echo $i; done
+A
+B
+C
+D
+```
+    * Each time loop is executed, a word is assigned to variable `i`.
+* Can generate the _word_ list in a number of ways with brace expansion, pathname expansion or command substitution.
+* If the optional _in words_ portion of the _for_ cmd is omitted, _for_defaults to processing the positional parameters.
+* c language form of `for`. recent versions of bash support this as well.
+    ```
+    for ((expression1; expression2; expression3)); do
+         commands
+    done
+    ```
+    * _expression1_ used to initialize conditions for loop.
+    * _expression2_ used to determine when loop is finished.
+    * _expression3_ carried out at end of each loop.
+    ```
+    for ((i=0; i<5; i=i+1)); do
+        echo $i
+    done
+    ```
+
+
+  
 
