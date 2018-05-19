@@ -365,7 +365,45 @@ D
         echo $i
     done
     ```
+## String and Numbers
+* Parameter expansions: You have have your regular expansions, covered above. And there are a few other esoteric expansions.
+* Expansions to manage empty variables:
+    * `${parameter:-word}` If parameter is unset or empty, this expansion results in value of word. But value of word is not assigned to parameter.
+    * `${parameter:=word}` Also assigns value of word to parameter. Positional and special parameters cannot be assigned this way.
+    * `${parameter:?word}` If parameter is unset or empty, expansion causes the script to exit with an error and contents of word are sent to the standard error.
+    * `${parameter:+word}`If parameter is unset or empty, expansion results in nothing. Else, word is substituted for parameter, but value of parameter is not changed.
+* Expansions that return variable names:
+    * `${!prefix*}` or `${!prefix@}` both are the same. Returns names of existing variables with names beginning with prefix. e.g: `echo ${!BASH*}`
+* String operations and expansions:
+    * `${#parameter}`: expands into length of string contained in _parameter_. If _parameter_ is `@ or *` then expansion results in number of positional parameters.
+    * `${parameter:offset}` or `${parameter:offset:length}`: Used to extract portion of string contained in _parameter_. Extraction begins at offset and goes till end of string, unless length is specified. If offset is negative, start from end of string. Negative vals must be preceded by space so to not clash with `${parameter:-word}`.
+    * `${parameter#pattern}` or `${parameter##pattern}`: Remove a leading portion of string contained in parameter defined by pattern. pattern is wildcard pattern like ones in pathname expansion. # removes shortest match while ## removes longest match.
+    * `${parameter%pattern}` or `${parameter%%pattern}`: Same as above remove pattern from end of string.
+    * `${parameter/pattern/string}`: replace pattern with string, only the first occurrence.
+    * `${parameter//pattern/string}`: replace pattern with string, all occurrences.
+    * `${parameter/#pattern/string}`: replace pattern with string, requires match to occur at beginning of string.
+    * `${parameter/%pattern/string}`: replace pattern with string, requires match to occur at end of string.
+    * `/string` can be omitted causes pattern in parameter to be deleted.
+* These expansions are good to know. String manipulation ones can be used as substitutes for say sed or cut. 
+* Expansions improve efficiency of scripts by eliminating use of external programs.
+* `time`: cmd for measuring execution of a given cmd.
+* `bc`: very extensive math program for the cmd line.
 
-
-  
+## Group Commands and Subshells
+* Group cmd: `{ command1; command2; [command3; ...] }`
+* Subshell: `( command1; command2; [command3;...] )`
+* Both used to manage redirection.
+* Group cmd executes all of it cmds in the current shell.
+* Subshell executes cmds in a child copy of the current shell. Which means the environment is copied and given to a new instance of the shell. When subshell exits, copy of environment is lost, so any changes made to subshell's environment, including variable assignment, are lost as well. 
+* => in most cases, unless script requires subshell, group cmds are preferable to subshell.
+* Group cmds both faster and require less memory.
+* _Process substitution_ is an esoteric expansion that preserves the variables assigned in the sub cmds of a cmd. 
+    * `<(list)` for processes that produce std output.
+    * `>(list)` for processes that intake std input.
+    * _list_ is a list of commands.
+* Can use with read to read from std input: `read < <(echo "foo")`
+* Process substitution allows us to treat the output of a subshell as an ordinary file for purposes of redirection. Since it's a form of expansion we can examine its real value: `echo <(echo "foo")` shows the output of the subshell is provided by a file like `/dev/fd/<number>`.
+* *Traps*:
+* *Asynchronous execution with Wait*:
+* *Named pipes*:
 
